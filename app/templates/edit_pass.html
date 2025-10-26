@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Редагувати перепустку{% endblock %}
+{% block content %}
+<div class="card" style="max-width:720px">
+    <h2>Редагування перепустки</h2>
+    <form class="form" action="/passes/update/{{ pass.id }}" method="post">
+        <div class="row">
+            <input class="input" type="text" name="number" value="{{ pass.number }}" required>
+            <select class="select" name="employee_id">
+                <option value="">Без співробітника</option>
+                {% for e in employees %}
+                <option value="{{ e.id }}" {% if pass.employee_id==e.id %}selected{% endif %}>{{ e.full_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="row">
+            <select class="select" name="type">
+                <option value="temporary" {% if pass.type=='temporary' %}selected{% endif %}>Тимчасова</option>
+                <option value="permanent" {% if pass.type=='permanent' %}selected{% endif %}>Постійна</option>
+            </select>
+            <select class="select" name="status">
+                <option value="active" {% if pass.status=='active' %}selected{% endif %}>Активна</option>
+                <option value="blocked" {% if pass.status=='blocked' %}selected{% endif %}>Блокована</option>
+                <option value="expired" {% if pass.status=='expired' %}selected{% endif %}>Прострочена</option>
+            </select>
+        </div>
+        <button class="btn" type="submit">Зберегти</button>
+    </form>
+</div>
+{% endblock %}

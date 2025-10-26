@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Журнал доступу{% endblock %}
+{% block content %}
+<h2>Журнал</h2>
+
+<div class="card section">
+    <table class="table">
+        <thead><tr><th>Час</th><th>Дія</th><th>Перепустка</th><th>Примітка</th></tr></thead>
+        <tbody>
+        {% for l in logs %}
+        <tr>
+            <td>{{ l.timestamp }}</td>
+            <td>{{ 'Вхід' if l.action=='enter' else 'Вихід' }}</td>
+            <td>{{ l.pass_number }}</td>
+            <td>{{ l.note }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if user.role=='admin' %}
+<div class="card section">
+    <h3>Додати запис</h3>
+    <form class="form" action="/logs/create" method="post">
+        <div class="row">
+            <select class="select" name="pass_id" required>
+                {% for p in passes %}
+                <option value="{{ p.id }}">{{ p.number }}</option>
+                {% endfor %}
+            </select>
+            <select class="select" name="action">
+                <option value="enter">Вхід</option>
+                <option value="exit">Вихід</option>
+            </select>
+        </div>
+        <input class="input" type="text" name="note" placeholder="Примітка">
+        <button class="btn" type="submit">Зберегти</button>
+    </form>
+</div>
+{% endif %}
+{% endblock %}

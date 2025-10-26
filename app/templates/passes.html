@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Перепустки{% endblock %}
+{% block content %}
+
+<h2>Перепустки</h2>
+
+<form class="form" action="/passes" method="get" style="margin:12px 0">
+    <div class="row">
+        <input class="input" type="text" name="q" placeholder="Пошук за номером / ПІБ" value="{{ q or '' }}">
+        <button class="btn" type="submit">Знайти</button>
+    </div>
+    <small class="muted">На Postgres працює FTS (tsvector + GIN), на SQLite — LIKE.</small>
+</form>
+
+<div class="section card">
+    <table class="table">
+        <thead>
+        <tr><th>№</th><th>Тип</th><th>Статус</th><th>Співробітник</th><th></th></tr>
+        </thead>
+        <tbody>
+        {% for p in passes %}
+        <tr>
+            <td>{{ p.number }}</td>
+            <td>{{ 'Тимчасова' if p.type=='temporary' else 'Постійна' }}</td>
+            <td>
+                {% if p.status=='active' %}<span class="badge ok">Активна</span>
+                {% elif p.status=='blocked' %}<span class="badge block">Блокована</span>
+                {% else %}<span class="badge warn">Прострочена</span>{% endif %}
+            </td>
+            <td>{{ p.employee.full_name if p.employee else '—' }}</td>
+            <td class="actions">
+                {% if user.role=='admin' %}
+                <a class="btn btn-ghost" href="/passes/edit/{{ p.id }}">Редагувати</a>
+                <a class="btn btn-danger" href="/passes/delete/{{ p.id }}" onclick="return confirm('Видалити?')">Видалити</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if user.role=='admin' %}
+<div class="section card">
+    <h3>Нова перепустка</h3>
+    <form class="form" action="/passes/create" method="post">
+        <div class="row">
+            <input class="input" type="text" name="number" placeholder="Номер" required>
+            <select class="select" name="employee_id">
+                <option value="">Без співробітника</option>
+                {% for e in employees %}<option value="{{ e.id }}">{{ e.full_name }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="row">
+            <select class="select" name="type">
+                <option value="temporary">Тимчасова</option>
+                <option value="permanent">Постійна</option>
+            </select>
+            <select class="select" name="status">
+                <option value="active">Активна</option>
+                <option value="blocked">Блокована</option>
+                <option value="expired">Прострочена</option>
+            </select>
+        </div>
+        <button class="btn" type="submit">Створити</button>
+    </form>
+</div>
+{% else %}
+<p class="muted">Лише адміністратор може створювати/редагувати перепустки.</p>
+{% endif %}
+
+{% endblock %}

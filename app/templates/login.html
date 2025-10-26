@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Вхід{% endblock %}
+{% block content %}
+<div class="card" style="max-width:520px;margin:0 auto">
+    <h2>Вхід</h2>
+    <form class="form" action="/login" method="post">
+        <input class="input" type="text" name="username" placeholder="Логін (admin або user)" required>
+        <input class="input" type="password" name="password" placeholder="Пароль = логін (для лаби)" required>
+        <button class="btn" type="submit">Увійти</button>
+    </form>
+    <p class="muted" style="margin-top:8px">Підказка: admin/admin</p>
+</div>
+{% endblock %}
